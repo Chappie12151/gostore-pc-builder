@@ -223,6 +223,7 @@ function select(i) {
 function back() {
   if (sel < 0) return;
   clearTimeout(select.t);
+  pan = pcs[sel].x0;
   pcs.forEach((p) => { p.xOff = 0; p.Et = 0; });
   pcs.forEach((p) => setReal(p, false));
   sel = -1;
@@ -275,6 +276,9 @@ $('cartList').addEventListener('click', (e) => {
 // ------------------------------------------------------------------ pointer
 const ptr = new THREE.Vector2(0, 0), ray = new THREE.Raycaster();
 const drag = { on: false, moved: 0, x: 0, y: 0, az: 0, el: 0 };
+// On a phone the row does not fit: show one PC at a time and let a sideways swipe move along the row.
+let pan = 0;
+const PAN_VIEW = 9.6, panMax = () => ((BUILDS.length - 1) / 2) * SPACING;
 let ptrDirty = false, hot = null;
 canvas.addEventListener('pointerdown', (e) => { drag.on = true; drag.moved = 0; drag.x = e.clientX; drag.y = e.clientY; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', (e) => {
@@ -284,6 +288,7 @@ canvas.addEventListener('pointermove', (e) => {
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   drag.x = e.clientX; drag.y = e.clientY;
   drag.moved += Math.abs(dx) + Math.abs(dy);
+  if (sel < 0 && narrow) pan = THREE.MathUtils.clamp(pan - dx * (PAN_VIEW / W), -panMax() - 1.5, panMax() + 1.5);
   if (sel >= 0) {
     drag.az = THREE.MathUtils.clamp(drag.az - dx * 0.006, -1.7, 0.9);
     drag.el = THREE.MathUtils.clamp(drag.el + dy * 0.004, -0.22, 0.75);
@@ -291,6 +296,7 @@ canvas.addEventListener('pointermove', (e) => {
 });
 canvas.addEventListener('pointerup', (e) => {
   drag.on = false;
+  if (sel < 0 && narrow) pan = THREE.MathUtils.clamp(Math.round(pan / SPACING) * SPACING, -panMax(), panMax());
   if (drag.moved > 7) return;
   ptr.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   const hit = pickAt();
@@ -385,12 +391,13 @@ function frame(now) {
 
   // camera
   const kO = Math.max(1, 1.75 / aspect);
-  wantTgt.set(0, narrow ? 3.2 : 4.4, 0);
-  wantPos.set(ptr.x * 1.6, 6.4 + ptr.y * 0.6, 37 * kO * (1 + intro * 0.5));
+  wantTgt.set(narrow ? pan : 0, narrow ? 5.6 : 4.4, 0);
+  if (narrow) wantPos.set(pan, 7.4, (PAN_VIEW / (2 * Math.tan(Math.PI / 12) * aspect)) * (1 + intro * 0.5));
+  else wantPos.set(ptr.x * 1.6, 6.4 + ptr.y * 0.6, 37 * kO * (1 + intro * 0.5));
   if (sel >= 0) {
     const pc = pcs[sel], E = pc.E;
     const viewAspect = narrow ? W / (H * 0.5) : (W - 420) / H;
-    const kD = Math.max(1, (narrow ? 2.0 : 1.2) / viewAspect);
+    const kD = Math.max(1, (narrow ? 2.3 : 1.2) / viewAspect);
     const az = 0.72 + drag.az, el = 0.3 + drag.el, dist = (13 + 3.5 * E) * kD;
     v.set(0.1, 2.55, 0.1 + 2.3 * E);
     const lt = v.clone();

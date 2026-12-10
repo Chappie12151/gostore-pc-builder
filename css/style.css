@@ -93,6 +93,8 @@ body.detail .panel { transform: none; opacity: 1; }
 .toast.show { transform: translate(-50%, 0); opacity: 1; }
 .note { position: fixed; z-index: 5; left: 32px; bottom: 16px; margin: 0; color: #5b606b; font-size: 11px; letter-spacing: 0.04em; }
 
+.swipe { display: none; position: fixed; z-index: 9; left: 0; right: 0; bottom: 58px; margin: 0; text-align: center; color: var(--mute); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; pointer-events: none; transition: opacity 0.4s; }
+body.detail .swipe { opacity: 0; }
 @media (max-width: 760px) {
   .nav { padding: 14px 16px; }
   .hero { left: 16px; right: 16px; top: 64px; }
@@ -103,11 +105,9 @@ body.detail .panel { transform: none; opacity: 1; }
   .sum b { font-size: 22px; }
   .sum { margin-bottom: 8px; }
   .base { display: none; }
-  .tag { width: 110px; margin-left: -55px; padding: 6px 2px; }
-  .tag b { font-size: 11px; }
-  .tag small { display: none; }
-  .tag i { font-size: 11px; }
-  .note { left: 16px; bottom: 8px; }
+  .note { left: 16px; right: 16px; bottom: 8px; font-size: 10px; }
+  .swipe { display: block; }
+  .hero h1 { font-size: 28px; margin-bottom: 8px; }
   body.detail .note { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
