@@ -123,6 +123,14 @@ function setReal(pc, on) {
   pc.real = on;
   for (const id of REAL_IDS) swap(pc, id);
 }
+// Every PC shows the detailed models while the device keeps up. A phone, or a device that turned out
+// slow (lite), only gets them on the PC in front.
+let lite = false;
+function syncReal() {
+  if (!assets) return;
+  const front = sel >= 0 ? sel : Math.round(pan / SPACING + (BUILDS.length - 1) / 2);
+  for (const pc of pcs) setReal(pc, lite || narrow ? pc.i === front : true);
+}
 function dispose(obj) {
   if (obj.userData.shared) return;
   obj.traverse((o) => {
@@ -214,7 +222,6 @@ function select(i) {
   setGlow(catById.rgb.options[pc.pick.rgb].color);
   drag.az = drag.el = 0;
   pcs.forEach((p) => { p.xOff = p.i === i ? 0 : Math.sign(p.i - i) * 46; p.Et = 0; });
-  pcs.forEach((p) => setReal(p, p.i === i));
   clearTimeout(select.t);
   select.t = setTimeout(() => { if (sel === i) setExplode(true); }, 420);
   setExplode(false);
@@ -225,7 +232,6 @@ function back() {
   clearTimeout(select.t);
   pan = pcs[sel].x0;
   pcs.forEach((p) => { p.xOff = 0; p.Et = 0; });
-  pcs.forEach((p) => setReal(p, false));
   sel = -1;
   document.body.classList.remove('detail');
   $('panel').setAttribute('aria-hidden', 'true');
@@ -332,7 +338,9 @@ function watchSpeed(dt) {
   if (++slowN < 50) return;
   const avg = slowT / slowN;
   slowT = slowN = 0;
-  if (avg > 1 / 38 && quality > 0.55) { quality *= 0.8; resize(); }
+  if (avg <= 1 / 38) return;
+  if (!lite && !narrow) lite = true;
+  else if (quality > 0.55) { quality *= 0.8; resize(); }
 }
 function resize() {
   W = innerWidth; H = innerHeight; aspect = W / H; narrow = W < 760;
@@ -420,6 +428,7 @@ function frame(now) {
   key.position.set(key.target.position.x + 9, 20, 16);
 
   watchSpeed(dt);
+  syncReal();
   composer.render();
 
   // html overlays
@@ -457,7 +466,6 @@ async function start() {
   canvas.classList.add('ready');
   setTimeout(() => loadAssets(renderer).then((raw) => {
     assets = raw;
-    setReal(pcs[sel], true);
   }).catch((e) => console.warn("3D models not loaded, keeping placeholders:", e.message)), 3200);
   requestAnimationFrame(frame);
   window.__pc = { select, back, setPick, setExplode, settle() { snap = true; }, get state() { return { sel, D, E: pcs.map((p) => p.E) }; } };
