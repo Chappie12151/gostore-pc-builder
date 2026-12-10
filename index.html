@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoStore · Компьютер угсрагч</title>
+  <meta name="description" content="Компьютерээ 3D дээр задалж, эд ангийг нь сольж угсар. Загвар сайт.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Montserrat:wght@600;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/" } }
+  </script>
+</head>
+<body>
+  <canvas id="scene" aria-label="Компьютерийн 3D загвар"></canvas>
+
+  <header class="nav">
+    <a class="brand" href="./"><b>GOSTORE</b><span>PC BUILDER</span></a>
+    <button id="cartBtn" class="cart-btn" type="button">Сагс <b id="cartN">0</b></button>
+  </header>
+
+  <section id="hero" class="hero">
+    <p class="eyebrow">Компьютер угсрагч</p>
+    <h1>Сонго. Задал.<br>Өөрийнхөөрөө соль.</h1>
+    <p class="lead">Таван бэлэн угсралтаас нэгийг дарж нээгээд, процессор, видео карт, санах ой, дискээ сольж үнээ шууд хар.</p>
+  </section>
+
+  <div id="tags"></div>
+  <div id="pins"></div>
+
+  <aside id="panel" class="panel" aria-hidden="true">
+    <button id="back" class="back" type="button">← Бүх загвар</button>
+    <p class="eyebrow" id="pTag"></p>
+    <h2 id="pName"></h2>
+    <div id="cats" class="cats"></div>
+    <p class="base" id="base"></p>
+    <div class="foot">
+      <div class="sum"><span>Нийт үнэ</span><b id="total"></b></div>
+      <div class="btns">
+        <button id="toggle" class="ghost" type="button">Угсрах</button>
+        <button id="add" class="primary" type="button">Сагсанд нэмэх</button>
+      </div>
+    </div>
+  </aside>
+
+  <aside id="drawer" class="drawer" aria-hidden="true">
+    <div class="drawer-h"><h3>Сагс</h3><button id="drawerX" type="button" aria-label="Хаах">✕</button></div>
+    <div id="cartList" class="cart-list"></div>
+    <div class="sum"><span>Нийт</span><b id="cartTotal">$0</b></div>
+    <p class="fine">Загвар сайт: захиалга илгээгдэхгүй.</p>
+  </aside>
+
+  <div id="toast" class="toast"></div>
+  <p class="note">Загвар сайт · нэр, үнэ бүгд жишээ</p>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
