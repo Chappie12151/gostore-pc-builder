@@ -346,12 +346,12 @@ function frame(now) {
 
   // camera
   const kO = Math.max(1, 1.75 / aspect);
-  wantTgt.set(0, narrow ? 5 : 4.4, 0);
+  wantTgt.set(0, narrow ? 3.2 : 4.4, 0);
   wantPos.set(ptr.x * 1.6, 6.4 + ptr.y * 0.6, 37 * kO * (1 + intro * 0.5));
   if (sel >= 0) {
     const pc = pcs[sel], E = pc.E;
     const viewAspect = narrow ? W / (H * 0.5) : (W - 420) / H;
-    const kD = Math.max(1, 1.2 / viewAspect);
+    const kD = Math.max(1, (narrow ? 2.0 : 1.2) / viewAspect);
     const az = 0.72 + drag.az, el = 0.3 + drag.el, dist = (13 + 3.5 * E) * kD;
     v.set(0.1, 2.55, 0.1 + 2.3 * E);
     const lt = v.clone();
@@ -366,7 +366,7 @@ function frame(now) {
   camTgt.lerp(wantTgt, k(3.4));
   camera.position.copy(camPos);
   camera.lookAt(camTgt);
-  if (narrow) camera.setViewOffset(W, H, 0, D * H * 0.22, W, H);
+  if (narrow) camera.setViewOffset(W, H, 0, D * H * 0.17, W, H);
   else camera.setViewOffset(W, H, D * 210, 0, W, H);
   scene.fog.near = camPos.length() + 6;
   scene.fog.far = camPos.length() + 60;
