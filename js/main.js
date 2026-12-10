@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { BASE, CATS, BUILDS, catById, totalOf, money } from './data.js';
@@ -35,10 +34,6 @@ const camera = new THREE.PerspectiveCamera(30, 1, 0.5, 300);
 // post: soft contact shadows + glow on the RGB parts
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 }));
 composer.addPass(new RenderPass(scene, camera));
-const ao = new GTAOPass(scene, camera, 2, 2);
-ao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.4, thickness: 1.2, scale: 1.1, samples: 12 });
-ao.blendIntensity = 0.9;
-composer.addPass(ao);
 const bloom = new UnrealBloomPass(new THREE.Vector2(2, 2), 0.5, 0.7, 1.6);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
@@ -61,10 +56,10 @@ scene.add(floor);
 // ---------------------------------------------------------------------- PCs
 let assets = null;
 function partFor(pc, id) {
-  if (assets && catById[id]) {
+  if (assets && pc.real && catById[id]) {
     const real = realPart(assets, id, pc, catById[id].options[pc.pick[id]]);
     if (real) return real;
-  } else if (assets && id === 'mobo') return realPart(assets, id, pc, null);
+  } else if (assets && pc.real && id === 'mobo') return realPart(assets, id, pc, null);
   const o = (cat) => catById[cat].options[pc.pick[cat]];
   switch (id) {
     case 'cpu': return P.makeCpu(pc.m, o('cpu'));
@@ -120,6 +115,13 @@ function swap(pc, id) {
   slot.holder.add(obj);
   slot.obj = obj;
   collectRotors(pc);
+}
+// The detailed models are heavy, so only the PC that is open carries them; the rest keep the light stand-ins.
+const REAL_IDS = ['mobo', 'cpu', 'cooler', 'gpu', 'ram', 'storage'];
+function setReal(pc, on) {
+  if (!assets || !pc || !!pc.real === on) return;
+  pc.real = on;
+  for (const id of REAL_IDS) swap(pc, id);
 }
 function dispose(obj) {
   if (obj.userData.shared) return;
@@ -212,6 +214,7 @@ function select(i) {
   setGlow(catById.rgb.options[pc.pick.rgb].color);
   drag.az = drag.el = 0;
   pcs.forEach((p) => { p.xOff = p.i === i ? 0 : Math.sign(p.i - i) * 46; p.Et = 0; });
+  pcs.forEach((p) => setReal(p, p.i === i));
   clearTimeout(select.t);
   select.t = setTimeout(() => { if (sel === i) setExplode(true); }, 420);
   setExplode(false);
@@ -221,6 +224,7 @@ function back() {
   if (sel < 0) return;
   clearTimeout(select.t);
   pcs.forEach((p) => { p.xOff = 0; p.Et = 0; });
+  pcs.forEach((p) => setReal(p, false));
   sel = -1;
   document.body.classList.remove('detail');
   $('panel').setAttribute('aria-hidden', 'true');
@@ -314,9 +318,19 @@ function pickAt() {
 let W = 1, H = 1, aspect = 1, narrow = false, D = 0, last = performance.now(), snap = false, intro = 1;
 const camPos = new THREE.Vector3(0, 7, 60), camTgt = new THREE.Vector3(0, 2.3, 0);
 const wantPos = new THREE.Vector3(), wantTgt = new THREE.Vector3(), v = new THREE.Vector3(), yAxis = new THREE.Vector3(0, 1, 0);
+// Drop the render resolution when the device cannot keep up.
+let quality = 1, slowT = 0, slowN = 0;
+function watchSpeed(dt) {
+  if (dt >= 0.1 || snap) return;
+  slowT += dt;
+  if (++slowN < 50) return;
+  const avg = slowT / slowN;
+  slowT = slowN = 0;
+  if (avg > 1 / 38 && quality > 0.55) { quality *= 0.8; resize(); }
+}
 function resize() {
   W = innerWidth; H = innerHeight; aspect = W / H; narrow = W < 760;
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5) * quality);
   renderer.setSize(W, H, false);
   composer.setPixelRatio(renderer.getPixelRatio());
   composer.setSize(W, H);
@@ -398,6 +412,7 @@ function frame(now) {
   key.target.position.set(camTgt.x * 0.6, 0, 0);
   key.position.set(key.target.position.x + 9, 20, 16);
 
+  watchSpeed(dt);
   composer.render();
 
   // html overlays
@@ -435,7 +450,7 @@ async function start() {
   canvas.classList.add('ready');
   loadAssets().then((raw) => {
     assets = raw;
-    for (const pc of pcs) for (const id of ['mobo', 'cpu', 'cooler', 'gpu', 'ram', 'storage']) swap(pc, id);
+    setReal(pcs[sel], true);
   }).catch((e) => console.warn('3D models not loaded, keeping placeholders:', e.message));
   requestAnimationFrame(frame);
   window.__pc = { select, back, setPick, setExplode, settle() { snap = true; }, get state() { return { sel, D, E: pcs.map((p) => p.E) }; } };

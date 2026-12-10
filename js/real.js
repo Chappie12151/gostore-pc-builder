@@ -17,7 +17,7 @@ export async function loadAssets() {
   };
   for (const [k, n] of Object.entries(raw)) {
     if (!n) throw new Error('model part missing: ' + k);
-    n.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+    n.traverse((o) => { if (o.isMesh) o.receiveShadow = true; });
   }
   return raw;
 }
