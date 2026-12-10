@@ -20,3 +20,14 @@ powershell -ExecutionPolicy Bypass -File serve.ps1
 ## Анхаарах
 
 Эд ангийн нэр, үзүүлэлт, үнэ бүгд жишээ. GoStore-ийн бодит жагсаалт, үнээр `js/data.js`-ийг солино. Эд ангийн нийцлийг шалгадаггүй, сагс захиалга илгээдэггүй.
+
+## 3D загварууд (CC BY 4.0, Sketchfab)
+
+- "MotherBoard + Components" — DanielCardonaArt (эх хавтан, санах ой)
+- "GeForce RTX 3080 Graphics Card" — samuelsurovic
+- "RTX 3070" — DatSketch
+- "Cooler Master CPU Cooler" — BlenderFace1
+- "AMD 9600x CPU - LOW POLY" — PolyDavid
+- SSD / HDD багц — blue-odym
+
+Загваруудыг хэмжээ багасгаж (`models/`), зарим өнгийг сайтын гэрэлтэй уялдуулсан. Кейс, тэжээл, сэнс, шингэн хөргөлт кодоор бүтээгдсэн хэвээр.

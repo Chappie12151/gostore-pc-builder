@@ -7,6 +7,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { BASE, CATS, BUILDS, catById, totalOf, money } from './data.js';
 import * as P from './parts.js';
+import { loadAssets, realPart } from './real.js';
 
 const $ = (id) => document.getElementById(id);
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
@@ -58,7 +59,12 @@ floor.receiveShadow = true;
 scene.add(floor);
 
 // ---------------------------------------------------------------------- PCs
+let assets = null;
 function partFor(pc, id) {
+  if (assets && catById[id]) {
+    const real = realPart(assets, id, pc, catById[id].options[pc.pick[id]]);
+    if (real) return real;
+  } else if (assets && id === 'mobo') return realPart(assets, id, pc, null);
   const o = (cat) => catById[cat].options[pc.pick[cat]];
   switch (id) {
     case 'cpu': return P.makeCpu(pc.m, o('cpu'));
@@ -116,6 +122,7 @@ function swap(pc, id) {
   collectRotors(pc);
 }
 function dispose(obj) {
+  if (obj.userData.shared) return;
   obj.traverse((o) => {
     if (!o.isMesh) return;
     o.geometry.dispose();
@@ -426,6 +433,10 @@ async function start() {
   renderCart();
   resize();
   canvas.classList.add('ready');
+  loadAssets().then((raw) => {
+    assets = raw;
+    for (const pc of pcs) for (const id of ['mobo', 'cpu', 'cooler', 'gpu', 'ram', 'storage']) swap(pc, id);
+  }).catch((e) => console.warn('3D models not loaded, keeping placeholders:', e.message));
   requestAnimationFrame(frame);
   window.__pc = { select, back, setPick, setExplode, settle() { snap = true; }, get state() { return { sel, D, E: pcs.map((p) => p.E) }; } };
 }

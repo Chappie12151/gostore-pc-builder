@@ -14,18 +14,18 @@ export const CATS = [
   {
     id: 'cooler', name: 'Хөргөлт', options: [
       { name: 'Tower Air 120', spec: 'Агаар · 1 цамхаг', price: 35, type: 'air', towers: 1 },
-      { name: 'Dual Tower 140', spec: 'Агаар · 2 цамхаг', price: 89, type: 'air', towers: 2 },
+      { name: 'Tower Air 140', spec: 'Агаар · том цамхаг', price: 69, type: 'air', towers: 1, big: true },
       { name: 'Liquid AIO 240', spec: 'Шингэн · 240 мм', price: 109, type: 'aio', fans: 2 },
       { name: 'Liquid AIO 360', spec: 'Шингэн · 360 мм', price: 159, type: 'aio', fans: 3 },
     ],
   },
   {
     id: 'gpu', name: 'Видео карт', options: [
-      { name: 'GeForce RTX 4060', spec: '8 GB · 1080p', price: 299, len: 2.3, th: 0.42, fans: 2, tint: '#76b900', label: ['GEFORCE', 'RTX 4060'] },
-      { name: 'Radeon RX 7800 XT', spec: '16 GB · 1440p', price: 499, len: 2.75, th: 0.5, fans: 2, tint: '#e0282e', label: ['RADEON', 'RX 7800 XT'] },
-      { name: 'GeForce RTX 4070 SUPER', spec: '12 GB · 1440p', price: 599, len: 2.7, th: 0.46, fans: 2, tint: '#76b900', label: ['GEFORCE', 'RTX 4070 S'] },
-      { name: 'GeForce RTX 4080 SUPER', spec: '16 GB · 4K', price: 999, len: 3.2, th: 0.58, fans: 3, tint: '#76b900', label: ['GEFORCE', 'RTX 4080 S'] },
-      { name: 'GeForce RTX 4090', spec: '24 GB · 4K', price: 1599, len: 3.45, th: 0.64, fans: 3, tint: '#76b900', label: ['GEFORCE', 'RTX 4090'] },
+      { name: 'GeForce RTX 3060 Ti', spec: '8 GB · 1080p', price: 399, model: 'gpu3070', len: 2.42, th: 0.42, fans: 2, tint: '#76b900', label: ['GEFORCE', 'RTX 3060 Ti'] },
+      { name: 'GeForce RTX 3070', spec: '8 GB · 1440p', price: 499, model: 'gpu3070', len: 2.42, th: 0.42, fans: 2, tint: '#76b900', label: ['GEFORCE', 'RTX 3070'] },
+      { name: 'GeForce RTX 3080', spec: '10 GB · 4K', price: 699, model: 'gpu3080', len: 2.85, th: 0.46, fans: 2, tint: '#76b900', label: ['GEFORCE', 'RTX 3080'] },
+      { name: 'GeForce RTX 3080 Ti', spec: '12 GB · 4K', price: 1199, model: 'gpu3080', len: 2.85, th: 0.46, fans: 2, tint: '#76b900', label: ['GEFORCE', 'RTX 3080 Ti'] },
+      { name: 'GeForce RTX 3090', spec: '24 GB · 4K+', price: 1499, model: 'gpu3080', len: 3.13, th: 0.6, fans: 2, tint: '#76b900', label: ['GEFORCE', 'RTX 3090'] },
     ],
   },
   {

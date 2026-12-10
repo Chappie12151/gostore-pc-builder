@@ -162,7 +162,7 @@ export function makeCooler(m, o) {
     g.add(mesh(new THREE.CylinderGeometry(0.33, 0.36, 0.3, 32).rotateX(Math.PI / 2), m.dark, 0, 0, 0.15));
     g.add(mesh(new THREE.TorusGeometry(0.3, 0.03, 8, 40), m.rgb, 0, 0, 0.3, false));
     g.add(mesh(new THREE.CircleGeometry(0.27, 32), new THREE.MeshStandardMaterial({ color: '#0b0c0f', roughness: 0.15, metalness: 0.9 }), 0, 0, 0.302, false));
-    const len = o.fans === 3 ? 3.6 : 2.5, cx = o.fans === 3 ? 1.0 : 0.85, ry = 0.84, rz = 0.9;
+    const len = o.fans === 3 ? 3.6 : 2.5, cx = o.fans === 3 ? 0.63 : 0.48, ry = 0.96, rz = 0.9;
     g.add(R(len, 0.24, 1.22, 0.04, m.black, cx, ry, rz));
     for (let i = 0; i < 18; i++) g.add(B(len - 0.3, 0.02, 0.02, m.fin, cx, ry - 0.125, rz - 0.5 + i * 0.059, false));
     for (let i = 0; i < o.fans; i++) {
@@ -243,15 +243,15 @@ export function makeStorage(m, o) {
 // Where each part sits (home) and where it flies to when the PC is taken apart (off). d = stagger.
 export const SLOTS = {
   side:    { home: [0, 0, 0],            off: [2.0, 0, 4.6],    d: 0.0 },
-  cooler:  { home: [-1.05, 3.8, -0.84],  off: [0, 0.5, 4.0],   d: 0.05, cat: 'cooler' },
-  gpu:     { home: [-2.2, 2.7, -0.9],    off: [0, -0.5, 3.0],  d: 0.1, cat: 'gpu' },
+  cooler:  { home: [-0.678, 3.681, -0.93],  off: [0, 0.5, 4.0],   d: 0.05, cat: 'cooler' },
+  gpu:     { home: [-2.2, 2.85, -0.85],    off: [0, -0.5, 3.0],  d: 0.1, cat: 'gpu' },
   fansF:   { home: [1.95, 0, 0],         off: [1.9, 0, 0],      d: 0.1 },
   fanR:    { home: [-2.05, 3.9, 0],      off: [-1.5, 0, 0],     d: 0.1 },
   psu:     { home: [-1.45, 0.66, 0],     off: [0, 0, 2.3],      d: 0.14 },
-  ram:     { home: [-0.17, 3.75, -0.93], off: [0.55, 0.3, 2.4], d: 0.17, cat: 'ram' },
-  cpu:     { home: [-1.05, 3.8, -0.9],   off: [0, 0.15, 1.8],   d: 0.21, cat: 'cpu' },
-  storage: { home: [-0.9, 3.1, -0.92],   off: [0.35, -0.15, 1.25], d: 0.25, cat: 'storage' },
-  mobo:    { home: [-0.8, 3.05, -0.96],  off: [0, 0, 0.6],     d: 0.29 },
+  ram:     { home: [0.005, 3.687, -0.937], off: [0.55, 0.3, 2.4], d: 0.17, cat: 'ram' },
+  cpu:     { home: [-0.678, 3.681, -0.959],   off: [0, 0.15, 1.8],   d: 0.21, cat: 'cpu' },
+  storage: { home: [-0.834, 2.935, -0.928],   off: [0.35, -0.15, 1.25], d: 0.25, cat: 'storage' },
+  mobo:    { home: [-0.8, 3.05, -1.0],  off: [0, 0, 0.6],     d: 0.29 },
 };
 
 export function makeFrontFans(m) {
