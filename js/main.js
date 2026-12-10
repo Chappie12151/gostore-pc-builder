@@ -1,5 +1,10 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { BASE, CATS, BUILDS, catById, totalOf, money } from './data.js';
 import * as P from './parts.js';
 
@@ -25,6 +30,17 @@ const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.95;
 const camera = new THREE.PerspectiveCamera(30, 1, 0.5, 300);
+
+// post: soft contact shadows + glow on the RGB parts
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 }));
+composer.addPass(new RenderPass(scene, camera));
+const ao = new GTAOPass(scene, camera, 2, 2);
+ao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.4, thickness: 1.2, scale: 1.1, samples: 12 });
+ao.blendIntensity = 0.9;
+composer.addPass(ao);
+const bloom = new UnrealBloomPass(new THREE.Vector2(2, 2), 0.5, 0.7, 1.6);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
 
 scene.add(new THREE.HemisphereLight('#dfe4ff', '#1a1c24', 1.1));
 const key = new THREE.DirectionalLight('#ffffff', 2.8);
@@ -295,6 +311,8 @@ function resize() {
   W = innerWidth; H = innerHeight; aspect = W / H; narrow = W < 760;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.setSize(W, H, false);
+  composer.setPixelRatio(renderer.getPixelRatio());
+  composer.setSize(W, H);
   camera.aspect = aspect;
   camera.updateProjectionMatrix();
 }
@@ -373,7 +391,7 @@ function frame(now) {
   key.target.position.set(camTgt.x * 0.6, 0, 0);
   key.position.set(key.target.position.x + 9, 20, 16);
 
-  renderer.render(scene, camera);
+  composer.render();
 
   // html overlays
   camera.updateMatrixWorld();
