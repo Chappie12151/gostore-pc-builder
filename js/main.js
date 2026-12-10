@@ -321,7 +321,7 @@ const wantPos = new THREE.Vector3(), wantTgt = new THREE.Vector3(), v = new THRE
 // Drop the render resolution when the device cannot keep up.
 let quality = 1, slowT = 0, slowN = 0;
 function watchSpeed(dt) {
-  if (dt >= 0.1 || snap) return;
+  if (dt >= 0.1 || snap || performance.now() < 6000) return;
   slowT += dt;
   if (++slowN < 50) return;
   const avg = slowT / slowN;
@@ -448,10 +448,10 @@ async function start() {
   renderCart();
   resize();
   canvas.classList.add('ready');
-  loadAssets().then((raw) => {
+  setTimeout(() => loadAssets(renderer).then((raw) => {
     assets = raw;
     setReal(pcs[sel], true);
-  }).catch((e) => console.warn('3D models not loaded, keeping placeholders:', e.message));
+  }).catch((e) => console.warn("3D models not loaded, keeping placeholders:", e.message)), 3200);
   requestAnimationFrame(frame);
   window.__pc = { select, back, setPick, setExplode, settle() { snap = true; }, get state() { return { sel, D, E: pcs.map((p) => p.E) }; } };
 }

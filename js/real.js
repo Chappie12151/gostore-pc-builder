@@ -7,9 +7,23 @@ import { fit } from './fit.js';
 const H = Math.PI / 2;
 const FILES = ['mobo', 'cpu', 'aircooler', 'gpu3070', 'gpu3080', 'storage'];
 
-export async function loadAssets() {
+// Files are fetched one after another with a pause between them, and every texture is handed to the
+// GPU on its own frame, so the page never freezes while the models arrive.
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+export async function loadAssets(renderer) {
   const loader = new GLTFLoader();
-  const s = await Promise.all(FILES.map((f) => loader.loadAsync(`models/${f}.glb`)));
+  const s = [];
+  for (const f of FILES) {
+    const g = await loader.loadAsync(`models/${f}.glb`);
+    s.push(g);
+    const seen = new Set();
+    g.scene.traverse((o) => {
+      if (!o.isMesh) return;
+      for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap']) if (o.material[k]) seen.add(o.material[k]);
+    });
+    for (const t of seen) { renderer.initTexture(t); await pause(40); }
+    await pause(120);
+  }
   const find = (i, prefix) => { let n = null; s[i].scene.traverse((o) => { if (!n && o.name.startsWith(prefix)) n = o; }); return n; };
   const raw = {
     mobo: find(0, 'MotherBoard'), ram: find(0, 'RAM'), cpu: find(1, 'GLTF_SceneRootNode'), cooler: find(2, 'Cooler_Master'),
